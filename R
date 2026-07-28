@@ -1,0 +1,58 @@
+-- [[ RAYFIELD UI - FIXED FOR MOBILE EXECUTORS ]]
+local success, Rayfield = pcall(function()
+    return loadstring(game:HttpGet('https://raw.githubusercontent.com/shlexware/Rayfield/main/source'))()
+end)
+
+-- ถ้าลิงก์แรกไม่ติด ให้ใช้ลิงก์สำรองทันที
+if not success or not Rayfield then
+    Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+end
+
+-- สร้างหน้าต่างหลักแบบดักบั๊กค้าง
+local Window = Rayfield:CreateWindow({
+   Name = "✨ อับดุล HUB (Fixed)",
+   LoadingTitle = "กำลังเปิดระบบ Rayfield...",
+   LoadingSubtitle = "แก้บั๊กมือถือเรียบร้อย",
+   ConfigurationSaving = { Enabled = false },
+   Discord = { Enabled = false },
+   KeySystem = false 
+})
+
+-- สร้างหน้าแท็บเมนู
+local MainTab = Window:CreateTab("ฟังก์ชันหลัก", 4483362458)
+
+_G.SpawnGalaxy = false
+
+-- สร้างปุ่มเปิด/ปิด (Toggle) ยิง Remote Event
+MainTab:CreateToggle({
+   Name = "เปิดระบบ Spawn Galaxy Block",
+   CurrentValue = false,
+   Flag = "GalaxyBlockToggle",
+   Callback = function(Value)
+      _G.SpawnGalaxy = Value
+      
+      if _G.SpawnGalaxy then
+         task.spawn(function()
+            local ReplicatedStorage = game:GetService("ReplicatedStorage")
+            
+            -- ลูปทำงานเมื่อกดเปิด
+            while _G.SpawnGalaxy do
+               -- ดักตรวจจับ Event ทุกครั้งในลูปป้องกันสคริปต์หลุด
+               local Event = ReplicatedStorage:FindFirstChild("SpawnGalaxyBlock")
+               if Event and Event:IsA("RemoteEvent") then
+                  Event:FireServer()
+               end
+               task.wait(0.3) -- ดีเลย์ความเร็วในการยิง (ปรับได้ตามชอบ)
+            end
+         end)
+      end
+   end,
+})
+
+-- แจ้งเตือนความพร้อม
+Rayfield:Notify({
+   Title = "อับดุล HUB พร้อมลุย!",
+   Content = "แก้บั๊ก UI เรียบร้อย เปิดใช้งานได้เลยครับ",
+   Duration = 4,
+   Image = 4483362458,
+})
